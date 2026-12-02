@@ -318,12 +318,29 @@ Arbeitsspeicher, wird direkt ausgeliefert und nirgends abgelegt.
 
 ## Übertragung nach Benotix (einmalig)
 
-`scripts/nach_benotix.py` überträgt Klassen, Schüler und Fotos des **aktiven
-Schuljahres** in eine Sicherung der App Benotix. Deaktivierte Schüler kommen
-deaktiviert mit, „arbeitet digital“ ebenfalls. Noten, Kurse, Notizen und
-Listennummern kommen nicht mit: Benotix rundet anders (Benotix E-18).
-Das Skript ändert weder diese Datenbank noch Benotix selbst. Es schreibt eine
-neue, verschlüsselte Datei, die Benotix wiederherstellt.
+`scripts/nach_benotix.py` überträgt das **aktive Schuljahr** in eine
+Sicherung der App Benotix: Klassen, Schüler mit Foto, „arbeitet digital“ und
+Notiz, Kurse mit Teilnahmen, Notengruppen, Leistungen und Noten. Das Skript
+ändert weder diese Datenbank noch Benotix selbst. Es schreibt eine neue,
+verschlüsselte Datei, die Benotix wiederherstellt.
+
+- Kurse heißen in Benotix „Fach Klasse“ und rechnen **einstufig** mit den
+  Gewichten von hier; die Halbjahreswerte bleiben also gleich. Die ganze Note
+  folgt der Rundung, die in Benotix für neue Kurse eingestellt ist (Vorgabe
+  kaufmännisch); Benotix bildet sie aus dem ungerundeten Wert, nicht wie hier
+  aus dem auf eine Stelle gerundeten (Benotix E-18).
+- Notengruppen gibt es hier je Halbjahr, in Benotix je Kurs. Gruppen gleichen
+  Namens werden eine; haben sie in den Halbjahren verschiedene Gewichte, werden
+  es zwei mit „(1. Halbjahr)“ und „(2. Halbjahr)“ im Namen.
+- Vor dem Schreiben rechnet das Skript jeden Halbjahreswert aus den Daten
+  hier und aus dem Ergebnis nach und bricht bei der kleinsten Abweichung ab.
+- Nicht übertragen, im Bericht gezählt: Notizen an Klassen, Kursen,
+  Leistungen und Noten, Sitzpläne, der Verlauf der Noten (er beginnt in
+  Benotix mit der Übertragung), Listennummern.
+- Schüler, die schon in Benotix stehen, werden über Klasse und Namen
+  zugeordnet. Das Skript bricht ab, wenn das nicht eindeutig ist (gleicher
+  Name zweimal in einer Klasse), wenn es einen Kurs gleichen Namens schon
+  gibt oder wenn hier Noten festgesetzt sind.
 
 Fotos, die Benotix so nicht annimmt (nicht genau 512 × 512), werden auf das
 mittige Quadrat zugeschnitten und neu kodiert. Der Bericht nennt diese
@@ -362,9 +379,7 @@ Schüler; die Fotos danach in Benotix ansehen.
    ```
 
    Das Skript fragt nach der Passphrase der Benotix-Sicherung. Gibt es in
-   Benotix mehrere Schuljahre, mit `--schuljahr "2026/27"` wählen. Schüler,
-   die in der Klasse schon stehen (gleicher Vor- und Nachname), werden
-   übersprungen; ein zweiter Lauf legt also niemanden doppelt an.
+   Benotix mehrere Schuljahre, mit `--schuljahr "2026/27"` wählen.
 4. Bericht lesen. Ergebnis: `Benotix … mit Notenverwaltung.benotix` neben
    der Benotix-Datei. Der entschlüsselte Zwischenstand liegt nur in einem
    temporären Verzeichnis und ist danach gelöscht.
@@ -372,7 +387,10 @@ Schüler; die Fotos danach in Benotix ansehen.
    unter Einstellungen › Sicherung aus dieser Datei wiederherstellen. Die App
    zeigt vorher die Zahl der Klassen und Schüler und sichert den bisherigen
    Stand („vor dem Wiederherstellen“); damit ist der Schritt umkehrbar.
-6. Die Kopie der Notenverwaltungs-Datenbank vom PC löschen.
+6. In Benotix zwei, drei Kurse mit der Kursübersicht hier vergleichen: Die
+   Halbjahreswerte müssen übereinstimmen; Benotix zeigt zwei Nachkommastellen,
+   die Notenverwaltung eine.
+7. Die Kopie der Notenverwaltungs-Datenbank vom PC löschen.
 
 ## Speicherbestätigung — Abnahmetest von Hand
 
