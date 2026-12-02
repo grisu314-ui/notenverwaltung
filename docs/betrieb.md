@@ -316,6 +316,50 @@ Arbeitsspeicher, wird direkt ausgeliefert und nirgends abgelegt.
 
 **Er enthält Klarnamen.**
 
+## Übertragung nach Benotix (einmalig)
+
+`scripts/nach_benotix.py` überträgt Klassen, Schüler und Fotos des **aktiven
+Schuljahres** in eine Sicherung der App Benotix. Deaktivierte Schüler kommen
+deaktiviert mit, „arbeitet digital“ ebenfalls. Noten, Kurse, Notizen und
+Listennummern kommen nicht mit: Benotix rundet anders (Benotix E-18).
+Das Skript ändert weder diese Datenbank noch Benotix selbst. Es schreibt eine
+neue, verschlüsselte Datei, die Benotix wiederherstellt.
+
+Fotos, die Benotix so nicht annimmt (nicht genau 512 × 512), werden auf das
+mittige Quadrat zugeschnitten und neu kodiert. Der Bericht nennt diese
+Schüler; die Fotos danach in Benotix ansehen.
+
+1. Frische Sicherung der Notenverwaltung (Stack läuft):
+   `docker exec notenverwaltung python scripts/backup.py /sicherungen --aufbewahren 31`.
+   Die neueste `notenverwaltung-*.db` aus
+   `/mnt/Daten-Z1/apps/notenverwaltung/sicherungen/` auf den PC holen. Sie
+   enthält Klarnamen und Lichtbilder.
+2. In Benotix: Schuljahr anlegen, falls noch nicht da; Sicherung in einen
+   Ordner einrichten, „Jetzt sichern“. Die neueste `Benotix … .benotix` aus
+   dem Ordner auf den PC holen. **Ab jetzt bis Schritt 5 in Benotix nichts
+   mehr ändern**: Das Wiederherstellen ersetzt den Stand der App.
+3. Auf dem PC (Python 3.11 oder neuer), nur `scripts/nach_benotix.py` wird
+   gebraucht:
+
+   ```bash
+   python3 -m venv benotix-venv
+   benotix-venv/bin/pip install Pillow==12.3.0 cryptography==51.0.0
+   benotix-venv/bin/python nach_benotix.py notenverwaltung-….db "Benotix ….benotix"
+   ```
+
+   Das Skript fragt nach der Passphrase der Benotix-Sicherung. Gibt es in
+   Benotix mehrere Schuljahre, mit `--schuljahr "2026/27"` wählen. Schüler,
+   die in der Klasse schon stehen (gleicher Vor- und Nachname), werden
+   übersprungen; ein zweiter Lauf legt also niemanden doppelt an.
+4. Bericht lesen. Ergebnis: `Benotix … mit Notenverwaltung.benotix` neben
+   der Benotix-Datei. Der entschlüsselte Zwischenstand liegt nur in einem
+   temporären Verzeichnis und ist danach gelöscht.
+5. Die neue Datei aufs Handy oder in den Sicherungsordner legen, in Benotix
+   unter Einstellungen › Sicherung aus dieser Datei wiederherstellen. Die App
+   zeigt vorher die Zahl der Klassen und Schüler und sichert den bisherigen
+   Stand („vor dem Wiederherstellen“); damit ist der Schritt umkehrbar.
+6. Die Kopie der Notenverwaltungs-Datenbank vom PC löschen.
+
 ## Speicherbestätigung — Abnahmetest von Hand
 
 Das stille Verwerfen einer Note bei Verbindungsabbruch ist der gravierendste
