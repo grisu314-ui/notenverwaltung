@@ -11,10 +11,13 @@ Grades, courses, notes and list numbers are not transferred: Benotix rounds
 differently (Benotix E-18) and structures courses differently.
 
 Runs standalone on a PC with Python 3.11 or newer; it imports nothing from
-the application, so this one file is enough:
+the application, so this one file is enough. Its two libraries go into a
+virtual environment of their own, not into the system Python (Linux, macOS;
+on Windows see docs/betrieb.md):
 
-    pip install Pillow==12.3.0 cryptography==51.0.0
-    python nach_benotix.py notenverwaltung-JJJJ-MM-TT-HHMMSS.db \\
+    python3 -m venv benotix-venv
+    benotix-venv/bin/python -m pip install Pillow==12.3.0 cryptography==51.0.0
+    benotix-venv/bin/python nach_benotix.py notenverwaltung-JJJJ-MM-TT-HHMMSS.db \\
         "Benotix JJJJ-MM-TT HH-MM-SS.benotix"
 
 The passphrase is asked for interactively and never taken from the command

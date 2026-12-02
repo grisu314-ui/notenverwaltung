@@ -339,12 +339,26 @@ Schüler; die Fotos danach in Benotix ansehen.
    dem Ordner auf den PC holen. **Ab jetzt bis Schritt 5 in Benotix nichts
    mehr ändern**: Das Wiederherstellen ersetzt den Stand der App.
 3. Auf dem PC (Python 3.11 oder neuer), nur `scripts/nach_benotix.py` wird
-   gebraucht:
+   gebraucht. Die beiden Bibliotheken kommen in eine eigene, lokale
+   Python-Umgebung (`benotix-venv`), nicht in das Python des Systems; ein
+   bloßes `pip install` lehnen neuere Systeme ab. Löschen lässt sich die
+   Umgebung danach einfach mit ihrem Ordner.
+
+   Linux und macOS (unter Debian und Ubuntu vorher
+   `sudo apt install python3-venv`):
 
    ```bash
    python3 -m venv benotix-venv
-   benotix-venv/bin/pip install Pillow==12.3.0 cryptography==51.0.0
+   benotix-venv/bin/python -m pip install Pillow==12.3.0 cryptography==51.0.0
    benotix-venv/bin/python nach_benotix.py notenverwaltung-….db "Benotix ….benotix"
+   ```
+
+   Windows (Python von python.org, in PowerShell):
+
+   ```
+   py -m venv benotix-venv
+   benotix-venv\Scripts\python -m pip install Pillow==12.3.0 cryptography==51.0.0
+   benotix-venv\Scripts\python nach_benotix.py notenverwaltung-….db "Benotix ….benotix"
    ```
 
    Das Skript fragt nach der Passphrase der Benotix-Sicherung. Gibt es in
